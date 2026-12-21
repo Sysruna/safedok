@@ -88,6 +88,40 @@ class SafedokHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "service": "safedok"})
                 return
 
+            if method == "GET" and path == "/.well-known/sysruna-service.json":
+                self._send_json(
+                    200,
+                    {
+                        "name": "safedok",
+                        "version": "0.1.1",
+                        "status": "public",
+                        "layer": "secrets",
+                        "repository": "https://github.com/Sysruna/safedok",
+                        "license": "Apache-2.0",
+                        "summary": "Zero-disk, RBAC-gated shared encrypted vault with AES-256-GCM, TOTP unlock, and MCP/HTTP delivery.",
+                        "interfaces": ["http", "mcp", "cli"],
+                        "healthPath": "/health",
+                        "authModes": ["bearer", "ufq-id", "totp"],
+                        "mcpTools": ["safedok_status", "safedok_list", "safedok_resolve_ref", "safedok_expiries"],
+                    },
+                )
+                return
+
+            if method == "GET" and path == "/v1/public-status":
+                st = store.status()
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "service": "safedok",
+                        "initialized": st.get("initialized", False),
+                        "secretCount": st.get("secretCount", 0),
+                        "expiringD7Count": st.get("expiringD7Count", 0),
+                        "expiringD1Count": st.get("expiringD1Count", 0),
+                    },
+                )
+                return
+
             if method == "GET" and path == "/v1/status":
                 principal = self._require_principal()
                 st = store.status(self._unlock_token())

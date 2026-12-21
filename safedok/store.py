@@ -158,8 +158,12 @@ class VaultStore:
             except OSError:
                 pass
 
-            mk = master_key or generate_key()
-            if not os.environ.get("SAFEDOK_MASTER_KEY") and master_key is None:
+            if master_key is not None:
+                mk = master_key
+            elif os.environ.get("SAFEDOK_MASTER_KEY", "").strip():
+                mk = load_master_key()
+            else:
+                mk = generate_key()
                 write_private_file(self.key_path, b64e(mk) + "\n")
 
             dek = generate_key()
