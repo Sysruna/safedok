@@ -1,0 +1,25 @@
+# safedok
+
+> Self-hosted, zero-disk, RBAC-gated shared encrypted vault for multi-agent teams — AES-256-GCM envelope encryption, TOTP 2FA unlock, UFQ-ID auth hooks, D-7/D-1 expiry webhooks, and MCP/HTTP delivery.
+
+## Core Capabilities
+
+- **Envelope AES-256-GCM**: Master key wraps per-vault DEK; unique 12-byte random nonce and key-bound AAD per secret
+- **Fail-closed RBAC**: Per-entry `allowedMembers` and `allowedTags` evaluation
+- **TOTP 2FA unlock**: RFC 6238 unlock with replay protection, short-TTL sessions, and rate limiting
+- **Zero-disk CLI execution**: `safedok run -- <cmd>` injects secrets into child env memory with stdout/stderr zero-echo masking
+- **Expiry webhooks**: Deduplicated D-7 / D-1 / expired HMAC-SHA256 webhook alerts
+- **HTTP & MCP interfaces**: `X-UFQ-Session` / `X-UFQ-ID` verifier hook (`Sysruna/ufq-id`) and `{{vault:<key>}}` reference resolution (`redactPreview: true` default)
+
+## Quickstart
+
+- `safedok init`
+- `safedok unlock --totp-code 123456`
+- `safedok run --env API_KEY=service/api_key --member agent-a -- python3 app.py`
+- `python3 -m unittest discover -s tests -v`
+
+## Key Docs
+
+- [README.md](https://github.com/Sysruna/safedok/blob/main/README.md)
+- [SECURITY.md](https://github.com/Sysruna/safedok/blob/main/SECURITY.md)
+- [CONTRIBUTING.md](https://github.com/Sysruna/safedok/blob/main/CONTRIBUTING.md)

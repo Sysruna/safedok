@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+*.key
+vault.enc.json
+config.json
+audit.jsonl
+webhook_state.json
+.safedok/
+data/

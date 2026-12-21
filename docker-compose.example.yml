@@ -1,0 +1,23 @@
+services:
+  safedok:
+    build: .
+    container_name: safedok
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      SAFEDOK_DATA_DIR: /data
+      SAFEDOK_HOST: 0.0.0.0
+      SAFEDOK_PORT: 8787
+      # Supply via secret manager or .env (never commit real keys):
+      # SAFEDOK_MASTER_KEY: ${SAFEDOK_MASTER_KEY}
+      # SAFEDOK_UFQ_VERIFY_URL: ${SAFEDOK_UFQ_VERIFY_URL}
+      # SAFEDOK_WEBHOOK_URL: ${SAFEDOK_WEBHOOK_URL}
+      # SAFEDOK_WEBHOOK_SECRET: ${SAFEDOK_WEBHOOK_SECRET}
+    volumes:
+      - ./data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
