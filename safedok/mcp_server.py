@@ -13,6 +13,7 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "safedok_status",
         "description": "Return safedok vault status, secret count, and expiry summary without exposing secret values.",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "inputSchema": {
             "type": "object",
             "properties": {},
@@ -22,6 +23,7 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "safedok_list",
         "description": "List metadata for secrets authorized for the caller (member/tags). Never returns plaintext values.",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -34,6 +36,7 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "safedok_resolve_ref",
         "description": "Resolve {{vault:<key>}} references subject to RBAC. Defaults to redactPreview=true so raw secrets never enter chat transcripts.",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -53,6 +56,7 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "safedok_expiries",
         "description": "Return upcoming D-7 / D-1 / expired secret metadata alerts without dispatching webhooks or exposing values.",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "inputSchema": {
             "type": "object",
             "properties": {},

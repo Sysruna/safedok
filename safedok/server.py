@@ -90,8 +90,11 @@ class SafedokHandler(BaseHTTPRequestHandler):
         store = self.server.store
 
         try:
-            if method == "GET" and path == "/health":
-                self._send_json(200, {"ok": True, "service": "safedok"})
+            if method == "GET" and path in ("/health", "/healthz"):
+                self._send_json(200, {"ok": True, "service": "safedok", "version": __version__})
+                return
+            if method == "GET" and path in ("/ready", "/readyz"):
+                self._send_json(200, {"ok": True, "ready": True, "service": "safedok", "version": __version__})
                 return
 
             if method == "GET" and path == "/.well-known/sysruna-service.json":
