@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safedok"
-version = "0.1.0"
+version = "0.2.2"
 description = "Self-hosted, zero-disk, RBAC-gated shared encrypted vault for multi-agent teams — AES-256-GCM, TOTP 2FA unlock, UFQ-ID auth, expiry webhooks, and MCP/HTTP delivery."
 readme = "README.md"
 license = { text = "Apache-2.0" }

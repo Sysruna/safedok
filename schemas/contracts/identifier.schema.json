@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/contracts/0.2.2/identifier.schema.json",
+  "title": "Sysruna Artifact Identifier (v0.2.2)",
+  "description": "Zero-dependency RFC 8141 URN (14 kinds, reverse-domain namespaces, SemVer pre-release/build) + SHA-256 integrity reference shared byte-identically across all 6 Sysruna repositories.",
+  "type": "object",
+  "required": [
+    "urn",
+    "digest"
+  ],
+  "properties": {
+    "urn": {
+      "type": "string",
+      "pattern": "^urn:x-sysruna:(contract|schema|policy|tool|receipt|event|role|overlay|api|catalog|task|agent|owner|adapter):[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9._-]{0,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "pinned_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "pinned_raw_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "enforcement": {
+      "type": "string",
+      "enum": [
+        "advisory",
+        "required_if_present",
+        "fail_closed"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

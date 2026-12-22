@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/contracts/0.2.2/authzen-decision.schema.json",
+  "title": "Sysruna AuthZEN 1.0 Decision Payload (v0.2.2)",
+  "description": "OpenID AuthZEN 1.0 Final policy evaluation response. Policy denials MUST return HTTP 200 OK with {\"decision\": false}.",
+  "type": "object",
+  "required": [
+    "decision"
+  ],
+  "properties": {
+    "decision": {
+      "type": "boolean"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "policy_urn": {
+          "type": "string",
+          "pattern": "^urn:x-sysruna:(contract|schema|policy|tool|receipt|event|role|overlay|api|catalog|task|agent|owner|adapter):[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9._-]{0,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+        },
+        "policy_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "step_up_required": {
+          "type": "boolean"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

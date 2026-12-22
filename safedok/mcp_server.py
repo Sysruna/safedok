@@ -101,12 +101,31 @@ class SafedokMCPServer:
         if method == "notifications/initialized":
             return None
 
+        if method == "server/discover":
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "result": {
+                    "protocolVersion": "2026-07-28",
+                    "stateless": True,
+                    "contractsVersion": "0.2.2",
+                    "serverInfo": {
+                        "name": "safedok",
+                        "version": __version__,
+                        "serviceUrn": f"urn:x-sysruna:adapter:sysruna/safedok@{__version__}",
+                    },
+                    "capabilities": {"tools": {"listChanged": False}, "statelessDiscovery": True},
+                    "oauthProtectedResource": "/.well-known/oauth-protected-resource",
+                    "tools": TOOLS,
+                },
+            }
+
         if method == "initialize":
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": "2026-07-28",
                     "serverInfo": {"name": "safedok", "version": __version__},
                     "capabilities": {"tools": {}},
                 },

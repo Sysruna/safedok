@@ -6,9 +6,12 @@ import json
 import re
 import threading
 import urllib.parse
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional, Tuple
 
+from . import __version__
+from .mcp_server import SafedokMCPServer
 from .store import Principal, SafedokError, VaultStore
 
 SECRET_PATH_RE = re.compile(r"^/v1/secrets/([^/]+)$")
@@ -22,6 +25,7 @@ class _SafedokHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, server_address: Tuple[str, int], handler_cls, store: VaultStore):
         self.store = store
+        self.mcp = SafedokMCPServer(store)
         super().__init__(server_address, handler_cls)
 
 
@@ -32,14 +36,16 @@ class SafedokHandler(BaseHTTPRequestHandler):
         # Suppress default stderr logging to prevent leaking sensitive query/header details.
         return
 
-    def _send_json(self, status: int, body: Dict[str, Any]) -> None:
+    def _send_json(self, status: int, body: Dict[str, Any], content_type: str = "application/json; charset=utf-8", extra_headers: Optional[Dict[str, str]] = None) -> None:
         raw = json.dumps(body, ensure_ascii=True).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Pragma", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
+        for hk, hv in (extra_headers or {}).items():
+            self.send_header(hk, hv)
         self.end_headers()
         self.wfile.write(raw)
 
@@ -93,7 +99,10 @@ class SafedokHandler(BaseHTTPRequestHandler):
                     200,
                     {
                         "name": "safedok",
-                        "version": "0.1.1",
+                        "service_urn": f"urn:x-sysruna:adapter:sysruna/safedok@{__version__}",
+                        "version": __version__,
+                        "contracts_version": "0.2.2",
+                        "mcp_protocol_version": "2026-07-28",
                         "status": "public",
                         "layer": "secrets",
                         "repository": "https://github.com/Sysruna/safedok",
@@ -101,10 +110,34 @@ class SafedokHandler(BaseHTTPRequestHandler):
                         "summary": "Zero-disk, RBAC-gated shared encrypted vault with AES-256-GCM, TOTP unlock, and MCP/HTTP delivery.",
                         "interfaces": ["http", "mcp", "cli"],
                         "healthPath": "/health",
-                        "authModes": ["bearer", "ufq-id", "totp"],
+                        "mcpEndpoint": "/mcp",
+                        "authModes": ["bearer", "ufq-id", "totp", "oauth2.1"],
                         "mcpTools": ["safedok_status", "safedok_list", "safedok_resolve_ref", "safedok_expiries"],
                     },
                 )
+                return
+
+            if method == "GET" and path == "/.well-known/oauth-protected-resource":
+                proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",", 1)[0].strip()
+                host = (self.headers.get("Host") or "localhost").strip()
+                self._send_json(
+                    200,
+                    {
+                        "resource": f"{proto}://{host}",
+                        "bearer_methods_supported": ["header"],
+                        "scopes_supported": ["safedok:read", "safedok:resolve", "safedok:admin"],
+                        "mcp_protocol_version": "2026-07-28",
+                        "resource_documentation": "https://github.com/Sysruna/safedok",
+                    },
+                )
+                return
+
+            if method == "POST" and path == "/mcp":
+                body = self._read_json()
+                if body.get("method") != "server/discover":
+                    self._require_principal()
+                resp = self.server.mcp.handle_message(body)
+                self._send_json(200, resp or {"jsonrpc": "2.0", "result": None})
                 return
 
             if method == "GET" and path == "/v1/public-status":
@@ -265,10 +298,40 @@ class SafedokHandler(BaseHTTPRequestHandler):
 
             raise SafedokError("Not found", 404, "not_found")
         except SafedokError as exc:
-            self._send_json(exc.status, {"error": exc.code, "message": str(exc)})
+            extra = {"WWW-Authenticate": 'Bearer realm="safedok"'} if exc.status == 401 else None
+            self._send_json(
+                exc.status,
+                {
+                    "type": f"https://schemas.sysruna.com/errors/{exc.code}",
+                    "title": exc.code.replace("_", " ").title(),
+                    "status": exc.status,
+                    "detail": str(exc),
+                    "retryable": exc.status in (429, 502, 503, 504),
+                    "trace_id": f"tr_{uuid.uuid4().hex[:16]}",
+                    "code": exc.code,
+                    "error": exc.code,
+                    "message": str(exc),
+                },
+                content_type="application/problem+json; charset=utf-8",
+                extra_headers=extra,
+            )
         except Exception:
             # Never leak internal stack traces or decrypted values in HTTP responses.
-            self._send_json(500, {"error": "internal_error", "message": "Internal server error"})
+            self._send_json(
+                500,
+                {
+                    "type": "https://schemas.sysruna.com/errors/internal_error",
+                    "title": "Internal Error",
+                    "status": 500,
+                    "detail": "Internal server error",
+                    "retryable": True,
+                    "trace_id": f"tr_{uuid.uuid4().hex[:16]}",
+                    "code": "internal_error",
+                    "error": "internal_error",
+                    "message": "Internal server error",
+                },
+                content_type="application/problem+json; charset=utf-8",
+            )
 
     def do_GET(self) -> None:
         self._dispatch("GET")
