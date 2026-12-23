@@ -47,6 +47,51 @@
         "Sysruna/syncdok",
         "Sysruna/fromfive"
       ]
+    },
+    "schemas/room.schema.json": {
+      "sha256": "sha256:7bce4cac267b9b9404c415b14c944d1970334b868eefe1ebdc8318fa2e2a3325",
+      "bytes": 3266,
+      "id": "https://schemas.sysruna.com/syncdok/0.3.0/room.schema.json",
+      "shared_by": [
+        "Sysruna/syncdok",
+        "Sysruna/ereon"
+      ]
+    },
+    "schemas/read-receipt.schema.json": {
+      "sha256": "sha256:6bb8df87e030cfa2dabf694582bc72b23287ef9d77629ae7a3f6565abcca7597",
+      "bytes": 1212,
+      "id": "https://schemas.sysruna.com/syncdok/0.3.0/read-receipt.schema.json",
+      "shared_by": [
+        "Sysruna/syncdok",
+        "Sysruna/ereon"
+      ]
+    },
+    "schemas/memory-entry.schema.json": {
+      "sha256": "sha256:018898e1eafe8f57c476460cda22483a8e8ee5b50ab0fbd7ec01f35be8b77d39",
+      "bytes": 2601,
+      "id": "https://schemas.sysruna.com/memseal/0.3.0/memory-entry.schema.json",
+      "shared_by": [
+        "Sysruna/memseal",
+        "Sysruna/ereon"
+      ]
+    },
+    "schemas/share-approval.schema.json": {
+      "sha256": "sha256:6eb4d017a4868962bcf3b679df7f196bfea9866fd7b5319f5a39cddd2ba6a9b8",
+      "bytes": 3280,
+      "id": "https://schemas.sysruna.com/knokup/0.3.0/share-approval.schema.json",
+      "shared_by": [
+        "Sysruna/knokup",
+        "Sysruna/vestmd",
+        "Sysruna/ereon"
+      ]
+    },
+    "schemas/theme-manifest.schema.json": {
+      "sha256": "sha256:d173788a8d7cebd69900187aff99b3be11fe07520bf3551bb924233db5e8de90",
+      "bytes": 2732,
+      "id": "https://schemas.sysruna.com/ereon/0.3.0/theme-manifest.schema.json",
+      "shared_by": [
+        "Sysruna/ereon"
+      ]
     }
   }
 }
