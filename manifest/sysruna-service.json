@@ -1,0 +1,29 @@
+{
+  "name": "safedok",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/safedok@0.2.2",
+  "version": "0.2.2",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "identity",
+  "repository": "https://github.com/Sysruna/safedok",
+  "homepage": "https://www.sysruna.com/oss/safedok",
+  "license": "Apache-2.0",
+  "summary": "Self-hosted zero-disk RBAC-gated shared encrypted vault (AES-256-GCM, TOTP 2FA unlock, D-7/D-1 expiry webhooks, MCP 2026-07-28).",
+  "interfaces": [
+    "http",
+    "mcp"
+  ],
+  "healthPath": "/health",
+  "mcpEndpoint": "/mcp",
+  "authModes": [
+    "bearer",
+    "dpop",
+    "totp"
+  ],
+  "mcpTools": [
+    "safedok_get_secret",
+    "safedok_list_refs",
+    "safedok_status"
+  ]
+}
