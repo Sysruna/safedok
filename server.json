@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/safedok",
+  "title": "Sysruna safedok",
+  "description": "Self-hosted zero-disk RBAC-gated shared encrypted vault (AES-256-GCM, TOTP 2FA unlock, D-7/D-1...",
+  "version": "0.2.2",
+  "websiteUrl": "https://www.sysruna.com/oss/safedok",
+  "repository": {
+    "url": "https://github.com/Sysruna/safedok",
+    "source": "github",
+    "id": "1505267590"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8787/mcp"
+    }
+  ]
+}

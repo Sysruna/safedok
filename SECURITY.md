@@ -1,5 +1,7 @@
 # Security Policy — `safedok`
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Sysruna/safedok/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Sysruna/safedok)
+
 ## Reporting a vulnerability
 
 Open a **private security advisory** on GitHub (Security → Advisories → Report a vulnerability).
