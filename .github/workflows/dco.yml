@@ -42,6 +42,13 @@ jobs:
           checked=0
           while read -r sha; do
             [ -z "$sha" ] && continue
+            # Dependabot bot commits are exempt from the Signed-off-by trailer (DCO 1.1).
+            ident=$(git log -1 --format='%an <%ae>' "$sha")
+            case "$ident" in
+              *dependabot\[bot\]*)
+                echo "  skip ${sha:0:10}  $ident (dependabot[bot] commit; DCO sign-off not required)"
+                continue ;;
+            esac
             checked=$((checked + 1))
             author_email=$(git log -1 --format='%ae' "$sha")
             author_name=$(git log -1 --format='%an' "$sha")
